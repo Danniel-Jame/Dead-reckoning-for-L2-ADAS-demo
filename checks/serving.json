@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "paths": [
+    "/",
+    "/styles.css",
+    "/app.js",
+    "/charts.js",
+    "/data/bundle.js"
+  ],
+  "method": "Python HTTP handler exercised using in-memory connection",
+  "network_socket_tested": false,
+  "live_localhost_status": "BLOCKED: sandbox denies socket creation",
+  "browser_status": "BLOCKED: Chromium crashpad socket operation denied",
+  "SVG_rendering": "librsvg previews inspected; full browser layout unverified"
+}
