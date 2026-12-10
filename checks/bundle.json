@@ -1,7 +1,97 @@
 {
   "status": "PASS",
-  "frames": 688,
-  "scenarios": 8,
-  "scientific_handoff_files_preserved": 94,
-  "mask_and_error_alignment": true
+  "version": "demo_v2",
+  "scenarios": 24,
+  "frames": 2612,
+  "source_hashes_verified": 83,
+  "gate_samples": 962,
+  "near_pair_checks": 261,
+  "invalid_points_preserved": 19981,
+  "source_unchanged": true,
+  "historical_manifest_audit": {
+    "entries": 94,
+    "unmatched_old_paths": [
+      {
+        "path": "README.md",
+        "status": "historical_hash_changed"
+      },
+      {
+        "path": "docs/C2_refinement_v2_plan.md",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "docs/C2_sprint3_ban_giao.md",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "docs/C2_sprint3_protocol.md",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "docs/tien_do_trien_khai.md",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "notebooks/13_C2_full_report.ipynb",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "scripts/audit_C2_full_reference.py",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "scripts/check_C2_full.py",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "scripts/check_C2_full_resume.py",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "scripts/complete_C2_sprint3_evaluation.py",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "scripts/execute_C2_full_notebook.py",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "scripts/finalize_C2_sprint3.py",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "scripts/report_C2_full.py",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "scripts/run_C2_full.py",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "scripts/run_C2_reference_audit.py",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "scripts/summarize_C2_full_delivery.py",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "scripts/validate_C2_refinement.py",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "scripts/verify_C2_full_replay.py",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "tests/test_c2_full.py",
+        "status": "historical_path_missing"
+      },
+      {
+        "path": "tests/test_c2_refinement.py",
+        "status": "historical_path_missing"
+      }
+    ]
+  },
+  "new_training": false
 }

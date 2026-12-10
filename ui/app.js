@@ -1,26 +1,315 @@
 'use strict';
-(()=>{
-const D=window.DEMO_DATA,app=document.getElementById('app'),E=Viz.esc;if(!D){app.innerHTML='<div class="error"><h1>Demo data is missing</h1><p>Run the demo exporter, then reload this page. Keep data/bundle.js beside the UI files.</p></div>';return}
-let current=0,index=0,playing=false,raf=0,last=0,clock=0,speed=1,lookahead=2,visible=[true,false,true];
-const num=(v,n=3)=>Number.isFinite(v)?v.toFixed(n):'Unavailable';
-const dot=(label,color,dashed=false)=>`<span><i class="key" style="background:${color};${dashed?'opacity:.6':''}"></i>${label}</span>`;
-const legend=()=>dot('C1','#5574c8')+dot('C2-v2','#087f83')+dot('Pseudo-reference','#71818e');
-const table=(heads,rows)=>`<div class="table-wrap"><table><thead><tr>${heads.map(h=>`<th scope="col">${E(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${E(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-const heading=(name,copy,action='')=>`<div class="page-heading"><div><h1>${name}</h1><p>${copy}</p></div>${action}</div>`;
-function stop(){playing=false;cancelAnimationFrame(raf);const p=document.getElementById('play');if(p){p.textContent='▶ Play';p.setAttribute('aria-label','Play recorded scenario')}}
-function route(){stop();let view=location.hash.slice(1)||'explorer';if(!['explorer','overview','evidence'].includes(view))view='explorer';document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});document.getElementById('breadcrumb').textContent={explorer:'Scenario explorer',overview:'Project overview',evidence:'Evidence & methods'}[view];({explorer,overview,evidence}[view])()}
-function explorer(){const s=D.scenarios[current];index=Math.min(Math.floor(s.frames.length*.18),s.frames.length-1);app.innerHTML=heading('Inside the camera dropout','Explore how recorded lane geometry changes when camera input is interrupted.','<a class="button" href="#overview">View project results</a>')+`
-<div class="scenario-bar"><div class="scenario-select"><label for="scenario">Recorded scenario</label><select id="scenario">${D.scenarios.map((x,i)=>`<option value="${i}" ${i===current?'selected':''}>${E(x.label)} / ${x.duration}s / ${E(x.id)}</option>`).join('')}</select></div><div class="meta-item"><span>Evaluation split</span><strong>Test sessions</strong></div><div class="meta-item"><span>Camera interruption</span><strong>${s.duration.toFixed(0)} seconds</strong></div><div class="meta-item device"><span>Device</span><strong>${E(s.device.slice(0,8))}</strong></div></div>
-<div class="explorer-grid"><section class="panel"><div class="panel-heading"><div><h2>Lane geometry</h2><p>Bird’s-eye view · Centerline samples</p></div><span id="phase" class="tag"></span></div><div class="legend">${['C1','C2-v1','C2-v2'].map((n,j)=>`<label><input type="checkbox" data-model="${j}" ${visible[j]?'checked':''}>${dot(n,VizColor(j))}</label>`).join('')}${dot('Pseudo-reference','#71818e')}</div><div class="bev-wrap"><span class="bev-caption">Forward ↑ · Camera-origin proxy</span><div id="bev"></div></div><div class="bev-bottom"><span id="support"></span><span>No extrapolation</span></div></section>
-<div class="right-column"><section class="panel"><div class="panel-heading"><div><h2>Lane error</h2><p>Joint-valid reference & prediction only</p></div><select id="lookahead" aria-label="Error lookahead"><option value="2" ${lookahead===2?'selected':''}>5 m ahead</option><option value="3" ${lookahead===3?'selected':''}>10 m ahead</option></select></div><div class="chart" id="chart"></div><div class="chart-note">Shaded interval: scheduled dropout. Gaps: unavailable score.</div></section>
-<section class="panel"><div class="panel-heading"><h2>At this timestamp</h2><span id="active" class="tag"></span></div><div class="diagnostics"><div><small>Estimated speed</small><strong id="speed"></strong></div><div><small>Lane age</small><strong id="age"></strong></div><div><small>C2 shift at 5 m</small><strong id="delta"></strong></div></div><div class="description" id="description"></div></section></div></div>
-<section class="panel player" aria-label="Playback controls"><div class="player-top"><button class="button primary" id="play" aria-label="Play recorded scenario">▶ Play</button><button class="button" id="back" aria-label="Previous frame">‹</button><button class="button" id="next" aria-label="Next frame">›</button><span class="time-display" id="time"></span><span class="spacer"></span><select id="speed-control" aria-label="Playback speed">${[.5,1,2].map(v=>`<option value="${v}" ${speed===v?'selected':''}>${v}× speed</option>`).join('')}</select></div><input type="range" id="timeline" aria-label="Scenario timeline" min="0" max="${s.frames.length-1}" step="1" value="${index}"><div class="timeline-labels"><span>0 s · Dropout begins</span><span>${s.duration}s · Dropout ends</span><span>${num(s.frames.at(-1).t,1)}s · End of recording</span></div></section>
-<div class="insight"><span>ⓘ</span><div><strong>A window into the experiment.</strong> This is recorded geometry, not live inference or camera video. Masks are preserved. Scheduled dropout does not imply an accepted camera observation immediately afterwards.</div></div><details><summary>Scenario provenance & interpretation</summary><p class="muted">${E(D.selection)}. Camera reacquired within 2 seconds: ${s.reacquired?'yes':'no'}. Native status is not reconstructed from these query samples.</p><p class="hash">${E(s.id)}<br>${E(s.source)}</p></details>`;
-document.getElementById('scenario').onchange=e=>{stop();current=Number(e.target.value);explorer()};document.querySelectorAll('[data-model]').forEach(el=>el.onchange=e=>{visible[Number(el.dataset.model)]=e.target.checked;render()});document.getElementById('lookahead').onchange=e=>{lookahead=Number(e.target.value);render()};document.getElementById('timeline').oninput=e=>{stop();index=Number(e.target.value);render()};document.getElementById('back').onclick=()=>{stop();index=Math.max(0,index-1);render()};document.getElementById('next').onclick=()=>{stop();index=Math.min(s.frames.length-1,index+1);render()};document.getElementById('speed-control').onchange=e=>speed=Number(e.target.value);document.getElementById('play').onclick=()=>{if(playing){stop();return}if(index===s.frames.length-1)index=0;playing=true;last=0;clock=s.frames[index].t;document.getElementById('play').textContent='Ⅱ Pause';document.getElementById('play').setAttribute('aria-label','Pause recorded scenario');raf=requestAnimationFrame(tick)};render()}
-function VizColor(j){return ['#5574c8','#b46f22','#087f83'][j]}
-function tick(now){if(!playing)return;const s=D.scenarios[current];if(!last)last=now;clock+=(now-last)/1000*speed;last=now;let next=index;while(next<s.frames.length-1&&s.frames[next+1].t<=clock)next++;if(next!==index){index=next;render()}if(index===s.frames.length-1){stop();return}raf=requestAnimationFrame(tick)}
-function render(){const s=D.scenarios[current],f=s.frames[index];document.getElementById('bev').innerHTML=Viz.bev(f,D.grid,visible);document.getElementById('chart').innerHTML=Viz.chart(s,index,lookahead,visible);const dropout=f.t<s.duration;document.getElementById('phase').textContent=dropout?'Camera dropout':'Return interval';document.getElementById('phase').className='tag'+(dropout?' warn':'');document.getElementById('support').textContent=`${f.support.filter(Boolean).length}/6 supported points`;document.getElementById('active').textContent=f.active[1]?'C2 correction active':'C1 fallback';document.getElementById('speed').textContent=num(f.speed,1)+' m/s';document.getElementById('age').textContent=f.age===null?'Unavailable':num(f.age,2)+' s';document.getElementById('delta').textContent=f.support[2]?num(f.delta[1][2],3)+' m':'Unavailable';document.getElementById('time').textContent=num(f.t,2)+' / '+num(s.frames.at(-1).t,2)+' s';document.getElementById('timeline').value=index;document.getElementById('back').disabled=index===0;document.getElementById('next').disabled=index===s.frames.length-1;document.getElementById('description').textContent=!f.support.some(Boolean)?'Lane support has expired. No geometry is invented beyond the observed horizon.':!f.valid.slice(2,4).some(Boolean)?'Geometry may be available, but no joint-valid primary reference is available here.':f.active[1]?'A bounded residual adjusts supported lane points. Near heading and C1 motion remain unchanged.':'Correction is inactive at this query. The recorded C1 geometry is retained.'}
-function overview(){const test=D.summary.statistics.test,m=test.methods,b=m[0],v=m[2];app.innerHTML=heading('A clearer view of dead reckoning','Three completed research stages. One traceable offline evaluation.','<a class="button primary" href="#explorer">Explore a scenario</a>')+`<section class="overview-intro"><div><h2>From motion to lane geometry.</h2><p>B establishes the physics baseline. C1 corrects motion. C2 corrects supported lane geometry while retaining the C1 state.</p></div><div class="pipeline"><section><b>B</b><small>Physics & finite lane transport</small></section><span>→</span><section><b>C1</b><small>Learned motion correction</small></section><span>→</span><section><b>C2</b><small>Coherent lane correction</small></section></div></section><div class="result-grid"><section class="panel"><div class="panel-heading"><div><h2>Motion improves with C1</h2><p>Test · 32 sessions · Endpoint position error</p></div><span class="tag">B → C1</span></div><div class="metric"><strong>40.9–52.8%</strong><span>mean error reduction</span></div>${table(['Dropout','B mean','C1 mean','C1 P95'],Object.entries(D.paired).map(([d,r])=>[d+' s',num(r.baseline.motion_endpoint.mean)+' m',num(r.C1.motion_endpoint.mean)+' m',num(r.C1.endpoint_p95_m)+' m']))}<div class="description">Paired delta CI95 favors C1 for every duration. 16.6–25.7% of windows still become worse.</div></section><section class="panel"><div class="panel-heading"><div><h2>Lane agreement improves with C2</h2><p>Test · 32 sessions · C2 pseudo-reference</p></div><span class="tag">C1 → C2-v2</span></div><div class="metric"><strong>${num(100*(1-v.objective/b.objective),2)}%</strong><span>primary MAE reduction</span></div>${table(['Metric','C1','C2-v2'],[['Primary MAE',num(b.objective,5)+' m',num(v.objective,5)+' m'],['Primary P95',num(b.primary_p95_m)+' m',num(v.primary_p95_m)+' m'],['Heading MAE',num(b.heading_mae_deg)+'°',num(v.heading_mae_deg)+'°'],['Offset RMSE',num(b.offset_rmse_m)+' m',num(v.offset_rmse_m)+' m']])}<div class="description">Delta CI95 [−0.07542, −0.01747] m. Heading is preserved by geometry, not learned superiority.</div></section></div><section class="panel section-space"><div class="panel-heading"><h2>Completed work, visible limits</h2><span class="tag">Offline research complete</span></div>${table(['Workstream','Delivery','Evidence'],[['B baseline','Calibrated physics implementation','2,035 segments · 0 processing failures'],['C1 motion model','Frozen MLP and paired evaluation','3,491 parameters · 18.6 KB checkpoint'],['C2 data & model','Automatic labels, training, geometry refinement','52,070 parameters · no manual labels'],['C2 full evaluation','Frozen test, sensitivity and handover','87 tests · 2,035 reused checkpoints']])}</section><div class="insight"><span>ⓘ</span><div><strong>Better averages do not mean universal improvement.</strong> C2-v2 worsens in 33.75% of scorable windows. 565 eligible windows lack a primary score; joint coverage at 5/10 m is only 48.79%/45.03%. The five-session device group worsens slightly. Vehicle deployment has not been assessed.</div></div>`}
-function evidence(){app.innerHTML=heading('Evidence you can inspect','Understand the data, measurements and boundaries behind the demonstration.')+`<div class="evidence-grid"><section class="panel prose"><h2>What the evaluation establishes</h2><h3>Paired, frozen comparisons</h3><p>2,035 segments; 16,250 planned windows, 16,062 eligible and 188 excluded. C2 test contains 395 segments and 32 sessions. Missing reference and support remain in the accounting.</p><h3>Primary metric</h3><p>Session means at 5/10 m are averaged equally across four dropout durations. P95 pools primary-point errors. C2 is scored during active correction and fallback.</p><h3>Reference quality</h3><p>Lane labels are automatic, unreviewed pseudo-reference. Geographic overlap, shared detector/navigation bias and prior B/C1 use of test sessions limit independent generalization claims.</p><h3>Uncertainty & availability</h3><p>Nominal-95% coverage reaches only 78.50% at 30 m. Camera reacquires within 2 s in 80.75% of eligible windows. Status and support are retained from C1.</p></section><section class="panel prose"><h2>Delivery verification</h2>${table(['Check','Recorded result'],[['Unit tests','87 passed'],['Validation fidelity','533 segments exact'],['Public replay','4 test scenarios · 2 devices'],['Full resume','2,035 reused · 0 recomputed'],['Notebook','12 cells · 0 errors'],['Source/model/config','Frozen identities preserved']])}<h3>Protocol identity</h3><p class="hash">${E(D.protocol)}</p><h3>Handover identity</h3><p class="hash">${E(D.handoff)}</p></section></div><section class="panel section-space prose"><h2>This demonstration is separate from the estimator</h2><p>The browser reads a small exported bundle. It performs no model inference, training, reference construction or backend mutations. Playback shows query samples from recorded scenarios; it does not reconstruct unavailable native-event status. BEV is geometry, not camera video.</p><p>Scientific runtime, model, configuration and experiment artifacts remain outside the UI. The same bundle runs through localhost or directly from index.html without external services.</p><details><summary>Source artifact inventory</summary><ul class="source-list">${Object.keys(D.sources).map(s=>`<li>${E(s)}</li>`).join('')}</ul></details></section>`}
-window.addEventListener('hashchange',route);route();
+(() => {
+  const D = DRData.bundle, $ = id => document.getElementById(id), M = D.methods;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num = (v, n = 3) => Number.isFinite(v) ? v.toFixed(n) : '—';
+  const stamp = t => (t >= 0 ? '+' : '−') + Math.abs(t).toFixed(2) + ' s';
+  const state = {
+    caseIndex: 0, index: 0, time: 0, playing: false, rate: 1, loop: false,
+    mode: 'motion', range: 62, visible: new Set(), reference: true, last: null, hudCollapsed: false
+  };
+  let raf = 0, drawCount = 0, dirty = true, uiSample = -1, frameDurations = [];
+  const scenario = () => D.scenarios[state.caseIndex];
+  const methods = () => scenario().methods.filter(m => state.visible.has(m));
+  const sceneMethods = () => methods();
+
+  function closeDrawers() {
+    for (const [btnId, drawerId] of [['cases-toggle', 'cases-drawer'], ['layers-toggle', 'layers-drawer']]) {
+      $(drawerId).hidden = true;
+      $(btnId).setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function toggleDrawer(btnId, drawerId) {
+    const drawer = $(drawerId);
+    const opening = drawer.hidden;
+    closeDrawers();
+    drawer.hidden = !opening;
+    $(btnId).setAttribute('aria-expanded', String(opening));
+  }
+
+  function toggleHud(force) {
+    state.hudCollapsed = typeof force === 'boolean' ? force : !state.hudCollapsed;
+    $('hud-panels').hidden = state.hudCollapsed;
+    $('hud-toggle').setAttribute('aria-expanded', String(!state.hudCollapsed));
+    $('hud-toggle-text').textContent = state.hudCollapsed ? 'Show panels' : 'Hide panels';
+    $('hud-toggle-icon').textContent = state.hudCollapsed ? '▴' : '▾';
+    dirty = true;
+    uiSample = -1;
+  }
+
+  function stop() {
+    state.playing = false; state.last = null;
+    $('play-text').textContent = 'Play'; $('play-icon').textContent = '▶';
+    $('play').setAttribute('aria-label', 'Play recorded case');
+  }
+
+  function play() {
+    if (state.playing) { stop(); return; }
+    const s = scenario(); if (state.time >= s.time_end_s - 0.001) seek(s.time_start_s);
+    state.playing = true; state.last = null;
+    $('play-text').textContent = 'Pause'; $('play-icon').textContent = 'Ⅱ';
+    $('play').setAttribute('aria-label', 'Pause recorded case');
+  }
+
+  function seek(t) {
+    const s = scenario();
+    state.time = Math.max(s.time_start_s, Math.min(s.time_end_s, Number(t)));
+    state.index = DRData.indexAt(s.frames, state.time);
+    dirty = true;
+  }
+
+  function step(delta) {
+    stop();
+    const s = scenario();
+    const i = Math.max(0, Math.min(s.frames.length - 1, state.index + delta));
+    seek(s.frames[i].t);
+  }
+
+  function setMode(mode) {
+    if (!DRData.supports(scenario(), mode)) return;
+    state.mode = mode; updateMode(); dirty = true; uiSample = -1;
+  }
+
+  function updateMode() {
+    for (const mode of ['motion', 'lane']) {
+      const b = $('view-' + mode);
+      b.disabled = !DRData.supports(scenario(), mode);
+      b.setAttribute('aria-pressed', String(state.mode === mode));
+    }
+    drawEndpoint();
+  }
+
+  function selectCase(index) {
+    stop(); state.caseIndex = index; const s = scenario();
+    state.visible = new Set(s.default_visible); state.reference = true;
+    state.mode = s.default_view; state.range = 62;
+    $('case-list').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+    $('active-case-num').textContent = String(index + 1);
+    $('active-case-title').textContent = s.title;
+    $('case-title').textContent = s.title;
+    $('case-story').textContent = s.story;
+    $('case-scope').textContent = s.dataset + ' · ' + s.category + ' · ' + s.split;
+    renderLayers(); renderMetricRows(); updateMode();
+    $('timeline').min = s.time_start_s; $('timeline').max = s.time_end_s;
+    const span = s.time_end_s - s.time_start_s;
+    $('dropout-band').style.left = ((s.dropout.start_s - s.time_start_s) / span * 100) + '%';
+    $('dropout-band').style.width = ((s.dropout.end_s - s.dropout.start_s) / span * 100) + '%';
+    $('start-label').textContent = num(s.time_start_s, 1) + ' s';
+    $('dropout-label').textContent = 'Dropout 0–' + s.dropout.end_s.toFixed(0) + ' s';
+    $('end-label').textContent = '+' + s.time_end_s.toFixed(1) + ' s';
+    seek(s.initial_time_s); uiSample = -1;
+    try { const url = new URL(location.href); url.searchParams.set('case', s.id); history.replaceState(null, '', url); } catch (_) {}
+  }
+
+  function renderLayers() {
+    const s = scenario();
+    $('layers').innerHTML = ['Reference', ...s.methods].map(m =>
+      `<label class="layer" style="--method:${M[m].ink}"><input type="checkbox" data-method="${m}" ${m === 'Reference' || state.visible.has(m) ? 'checked' : ''}><i class="swatch"></i><span class="method-text">${esc(M[m].label)}</span><span class="layer-role">${m === 'Reference' ? 'ref' : M[m].pose_source !== m ? 'lane' : 'motion'}</span></label>`
+    ).join('');
+    $('layers').querySelectorAll('input').forEach(input => input.addEventListener('change', () => {
+      const m = input.dataset.method;
+      if (m === 'Reference') state.reference = input.checked;
+      else if (input.checked) state.visible.add(m);
+      else state.visible.delete(m);
+      dirty = true; uiSample = -1; drawEndpoint();
+    }));
+  }
+
+  function renderMetricRows() {
+    $('metrics-body').innerHTML = scenario().methods.map(m =>
+      `<tr id="row-${m}" style="--method:${M[m].ink}"><td><i class="metric-key"></i>${esc(M[m].short)}</td><td id="metric-${m}-position">—</td><td id="metric-${m}-yaw">—</td><td id="metric-${m}-lane">—</td></tr>`
+    ).join('');
+    $('alpha-bars').innerHTML = ['Forward', 'Lateral', 'Yaw'].map((n, i) =>
+      `<div class="alpha-row" id="alpha-row-${i}"><span>α ${n.toLowerCase()}</span><div class="alpha-track"><div id="alpha-fill-${i}" class="alpha-fill" role="progressbar" aria-label="${n} residual gain" aria-valuemin="0" aria-valuemax="1"></div></div><span class="alpha-value" id="alpha-value-${i}">—</span></div>`
+    ).join('');
+  }
+
+  function drawEndpoint() {
+    const s = scenario(), ms = methods(), values = {};
+    if (state.mode === 'motion') {
+      for (const m of ms) values[m] = s.endpoint[m]?.position_error_m ?? null;
+      $('endpoint-title').textContent = 'Endpoint @ ' + s.dropout.end_s.toFixed(0) + ' s';
+      $('endpoint-unit').textContent = 'Position · m';
+    } else {
+      for (const m of ms) values[m] = s.lane_summary?.[m]?.mae_m ?? null;
+      $('endpoint-title').textContent = 'Clip lane MAE';
+      $('endpoint-unit').textContent = 'Paired 5/10 m · m';
+    }
+    const max = Math.max(0.001, ...Object.values(values).filter(Number.isFinite));
+    $('endpoint-bars').innerHTML = ms.map(m =>
+      `<div class="result-row" style="--method:${M[m].ink}"><span>${esc(M[m].short)}</span><div class="result-track"><div class="result-fill" style="width:${Number.isFinite(values[m]) ? values[m] / max * 100 : 0}%"></div></div><span class="result-number">${num(values[m])}</span></div>`
+    ).join('') || '<p class="empty-state">Select a method.</p>';
+  }
+
+  function telemetry() {
+    const s = scenario(), f = s.frames[state.index], ms = methods(), phase = DRData.phase(s, f);
+    for (const m of s.methods) {
+      $('row-' + m).hidden = !state.visible.has(m);
+      const metric = f.metrics[m] || {};
+      $('metric-' + m + '-position').textContent = num(metric.position_error_m);
+      $('metric-' + m + '-yaw').textContent = num(metric.ego_heading_error_deg, 2);
+      $('metric-' + m + '-lane').textContent = num(metric.lane_mae_5_10m);
+    }
+    $('camera-badge').dataset.phase = phase.key;
+    $('camera-title').textContent = phase.title;
+    $('camera-detail').textContent = phase.detail;
+
+    const gate = f.gate;
+    for (let i = 0; i < 3; i++) {
+      const v = gate?.alphas[i];
+      $('alpha-row-' + i).dataset.unavailable = String(!Number.isFinite(v));
+      $('alpha-fill-' + i).style.width = (Number.isFinite(v) ? v * 100 : 0) + '%';
+      $('alpha-value-' + i).textContent = num(v, 2);
+      if (Number.isFinite(v)) $('alpha-fill-' + i).setAttribute('aria-valuenow', v.toFixed(5));
+      else $('alpha-fill-' + i).removeAttribute('aria-valuenow');
+    }
+    $('gate-state').textContent = !gate ? 'No Gate trace' : gate.reason === 'adaptive' ? 'Adaptive' : gate.reason === 'original_c1' ? 'Original C1' : 'Physics step';
+
+    const selected = ms.includes('C2') ? 'C2' : ms.includes('C2_original') ? 'C2_original' : ms.find(m => f.lanes[m]);
+    const lane = selected ? f.lanes[selected] : null;
+    const count = lane?.support_mask.filter(Boolean).length;
+    $('support-count').textContent = Number.isFinite(count) ? M[selected].short + ' ' + count + '/6' : 'No lane';
+    $('support-grid').innerHTML = D.grid.map((x, i) =>
+      `<span class="support-cell ${lane?.support_mask[i] ? 'valid' : f.lanes.Reference?.support_mask[i] ? 'ref-only' : ''}" title="${x} m">${x}m</span>`
+    ).join('');
+    if (f.c2) {
+      const near = f.c2.near_pair_valid;
+      $('c2-state').innerHTML = '<strong>' + (f.c2.active ? 'C2 active' : 'C2 inactive') + '</strong> · ' +
+        (near ? 'Δheading: ' + num(f.c2.near_heading_change_deg, 4) + '°' : 'Near-pair unavailable') +
+        (f.c2.support_mask[2] ? ' · 5m shift: ' + num(f.c2.delta[2]) + ' m' : '');
+    } else {
+      $('c2-state').textContent = s.has_lane ? 'Missing support stays invalid.' : 'Motion-only case (no lane geometry).';
+    }
+
+    $('scene-legend').innerHTML = [...(state.reference ? ['Reference'] : []), ...ms].map(m =>
+      `<span><i style="background:${M[m].ink || M[m].color}"></i>${esc(M[m].short)}</span>`
+    ).join('');
+    $('step-back').disabled = state.index === 0;
+    $('step-forward').disabled = state.index === s.frames.length - 1;
+
+    if (!state.hudCollapsed) {
+      DRCharts.draw($('position-chart'), s, state.index, ms, 'position_error_m', state.time);
+      DRCharts.draw($('lane-chart'), s, state.index, ms, 'lane_mae_5_10m', state.time);
+      $('position-current').textContent = ms.length ? ms.map(m => M[m].short).join(' / ') : '';
+    }
+  }
+
+  function draw() {
+    const s = scenario(), f = s.frames[state.index], poses = DRData.visualPoses(s, state.index, state.time);
+    DRScene.draw($('scene'), s, f, poses, sceneMethods(), state.mode, state.range, state.reference, state.hudCollapsed);
+    $('timeline').value = state.time; $('clock').textContent = stamp(state.time);
+    if (uiSample !== state.index || dirty) { telemetry(); uiSample = state.index; }
+    else if (!state.hudCollapsed) {
+      DRCharts.draw($('position-chart'), s, state.index, methods(), 'position_error_m', state.time);
+      DRCharts.draw($('lane-chart'), s, state.index, methods(), 'lane_mae_5_10m', state.time);
+    }
+    drawCount++; dirty = false;
+  }
+
+  function tick(now) {
+    const begin = performance.now();
+    if (state.playing) {
+      if (state.last !== null) state.time += Math.min(0.12, (now - state.last) / 1000) * state.rate;
+      state.last = now; const s = scenario();
+      if (state.time >= s.time_end_s) { if (state.loop) state.time = s.time_start_s; else { state.time = s.time_end_s; stop(); } }
+      state.index = DRData.indexAt(s.frames, state.time); draw();
+    } else if (dirty) draw();
+    const elapsed = performance.now() - begin;
+    if (elapsed > 0.05) { frameDurations.push(elapsed); if (frameDurations.length > 600) frameDurations.shift(); }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function openDialog(title, body) { $('dialog-title').textContent = title; $('dialog-body').innerHTML = body; $('info-dialog').showModal(); }
+  function help() {
+    openDialog('Viewing guide', `
+      <h3>Read the scene</h3><p><b>Motion</b> follows the fused reference pose. Colored ghost cars show position estimates. <b>Lane</b> overlays recorded centerlines at common lookahead coordinates (0–30 m).</p>
+      <h3>Camera and timing</h3><p>The orange band is the scheduled camera interruption. Camera availability after the band does not imply an accepted observation.</p>
+      <h3>Gate and C2</h3><p>The Gate scales the frozen C1 residual (α forward, lateral, yaw). C2 adjusts lane geometry while sharing its upstream pose and preserving the 0–1 m near-pair slope.</p>
+      <h3>Keyboard</h3><p>Space: play / pause · ← / →: step sample · R: reset · H: hide/show panels · F: fullscreen.</p>`);
+  }
+  function evidence() {
+    const e = D.study_results, reduction = (a, b) => ((1 - b / a) * 100).toFixed(1) + '%';
+    openDialog('Study results and evidence scope', `<p>Selected replay cases illustrate these corresponding research experiments.</p><table><thead><tr><th>Comparison</th><th>Recorded result</th><th>Scope</th></tr></thead><tbody>
+      <tr><td>B → C1</td><td>${num(e.motion.B)} → ${num(e.motion.C1)} m<br>${reduction(e.motion.B, e.motion.C1)} lower</td><td>${esc(e.motion.scope)}</td></tr>
+      <tr><td>C1 → Gate</td><td>${num(e.gate.before)} → ${num(e.gate.after)} m<br>${reduction(e.gate.before, e.gate.after)} lower</td><td>${esc(e.gate.scope)}</td></tr>
+      <tr><td>C1 → C2-v2</td><td>${num(e.lane.before)} → ${num(e.lane.after)} m<br>${reduction(e.lane.before, e.lane.after)} lower</td><td>${esc(e.lane.scope)}</td></tr>
+      <tr><td>Gate + C2</td><td>${num(e.combined.value)} m</td><td>${esc(e.combined.scope)}</td></tr>
+      <tr><td>Ford B → G2 head</td><td>${num(e.ford.B.mean_endpoint_m)} → ${num(e.ford.G2.mean_endpoint_m)} m<br>Yaw: ${num(e.ford.B.heading_endpoint_deg)} → ${num(e.ford.G2.heading_endpoint_deg)}°</td><td>One-log confirmation · 52 windows</td></tr>
+      <tr><td>RAV4 → Civic</td><td>${num(e.cross.rav4_to_civic[0])} → ${num(e.cross.rav4_to_civic[1])} m</td><td>Frozen transfer · balanced mean</td></tr>
+      <tr><td>Civic → RAV4</td><td>${num(e.cross.civic_to_rav4[0])} → ${num(e.cross.civic_to_rav4[1])} m</td><td>Frozen transfer · balanced mean</td></tr></tbody></table>
+      <p>Total neural parameters: ${e.parameters.toLocaleString('en-US')}. No live training or inference runs in the browser.</p>`);
+  }
+  function sources() {
+    const s = scenario();
+    openDialog('Case source and interpretation', `<h3>${esc(s.title)}</h3><p>${esc(s.dataset)} · ${esc(s.split)}<br>${esc(s.source_case_id)}</p><p>${esc(s.selection)}</p><h3>Reference &amp; Coordinates</h3><p>${esc(s.reference_quality)}</p><p>${esc(s.motion_frame)}<br>${esc(s.lane_frame)}</p><h3>Source artifacts</h3>${s.sources.map(p => `<p class="source-path">${esc(p)}</p>`).join('')}`);
+  }
+  async function fullscreen() {
+    try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
+    catch (_) { document.body.classList.toggle('is-presenting'); }
+    dirty = true;
+  }
+
+  $('case-list').innerHTML = D.scenarios.map((s, i) =>
+    `<button class="case-button" data-case="${i}" aria-pressed="false"><span class="case-number">${i + 1}</span><strong>${esc(s.title)}</strong><small>${esc(s.dataset)} · ${esc(s.category)}</small></button>`
+  ).join('');
+  $('case-count').textContent = D.scenarios.length;
+  $('case-list').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    selectCase(Number(b.dataset.case));
+    closeDrawers();
+  }));
+
+  $('cases-toggle').addEventListener('click', e => { e.stopPropagation(); toggleDrawer('cases-toggle', 'cases-drawer'); });
+  $('layers-toggle').addEventListener('click', e => { e.stopPropagation(); toggleDrawer('layers-toggle', 'layers-drawer'); });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.popover-anchor')) closeDrawers();
+  });
+
+  $('hud-toggle').addEventListener('click', () => toggleHud());
+  $('play').addEventListener('click', play);
+  $('reset').addEventListener('click', () => { stop(); seek(scenario().time_start_s); });
+  $('step-back').addEventListener('click', () => step(-1));
+  $('step-forward').addEventListener('click', () => step(1));
+  $('timeline').addEventListener('input', e => { stop(); seek(e.target.value); });
+  $('rate').addEventListener('change', e => { state.rate = Number(e.target.value); state.last = null; });
+  $('loop').addEventListener('click', () => { state.loop = !state.loop; $('loop').setAttribute('aria-pressed', String(state.loop)); });
+  $('view-motion').addEventListener('click', () => setMode('motion'));
+  $('view-lane').addEventListener('click', () => setMode('lane'));
+  $('default-layers').addEventListener('click', () => { state.visible = new Set(scenario().default_visible); state.reference = true; renderLayers(); drawEndpoint(); dirty = true; });
+  $('zoom-in').addEventListener('click', () => { state.range = Math.max(35, state.range - 10); dirty = true; });
+  $('zoom-out').addEventListener('click', () => { state.range = Math.min(95, state.range + 10); dirty = true; });
+  $('help-open').addEventListener('click', help);
+  $('evidence-open').addEventListener('click', evidence);
+  $('source-open').addEventListener('click', () => { closeDrawers(); sources(); });
+  $('dialog-close').addEventListener('click', () => $('info-dialog').close());
+  $('info-dialog').addEventListener('click', e => {
+    if (e.target === $('info-dialog')) {
+      const r = e.target.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.target.close();
+    }
+  });
+  $('present').addEventListener('click', fullscreen);
+
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if ($('info-dialog').open || ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName)) return;
+    if (e.code === 'Space') { e.preventDefault(); play(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    else if (e.key.toLowerCase() === 'r') { stop(); seek(scenario().time_start_s); }
+    else if (e.key.toLowerCase() === 'h') toggleHud();
+    else if (e.key.toLowerCase() === 'f') fullscreen();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  window.addEventListener('resize', () => { dirty = true; });
+
+  const query = new URLSearchParams(location.search).get('case');
+  const initial = D.scenarios.findIndex(s => s.id === query);
+  selectCase(initial < 0 ? 0 : initial); draw(); raf = requestAnimationFrame(tick);
+
+  window.DRWorkbench = {
+    selectCase, seek: t => { stop(); seek(t); }, setMode, play, stop, toggleHud,
+    get state() { return { ...state, visible: [...state.visible], drawCount, frameDurations: [...frameDurations] }; },
+    redraw: () => { dirty = true; }, get scenario() { return scenario(); }
+  };
 })();

@@ -1,19 +1,8 @@
 {
   "status": "PASS",
-  "scenarioHandlersTested": 8,
-  "routes": 3,
-  "controls": [
-    "scenario",
-    "seek",
-    "previous",
-    "next",
-    "play",
-    "pause",
-    "speed",
-    "model visibility",
-    "lookahead"
-  ],
-  "svgFinite": true,
-  "environment": "Node VM with DOM contract stubs",
-  "browserRenderingTested": false
+  "scenarios": 24,
+  "finiteCanvasRenders": 186,
+  "clockBoundaryChecks": true,
+  "missingDataPreserved": true,
+  "nativeBrowserRendering": false
 }

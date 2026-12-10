@@ -1,20 +1,24 @@
-// Exercise application event handlers and SVG output without claiming browser layout coverage.
-const fs=require('fs'),vm=require('vm'),assert=require('assert');const elements=new Map(),listeners={};let queue=[];
-function el(id){if(!elements.has(id))elements.set(id,{id,innerHTML:'',textContent:'',value:0,dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]}});return elements.get(id)}
-const nav=['explorer','overview','evidence'].map(v=>Object.assign(el('nav-'+v),{dataset:{nav:v}}));const models=[0,1,2].map(v=>Object.assign(el('model-'+v),{dataset:{model:String(v)}}));
-const context={console,document:{getElementById:el,querySelectorAll:s=>s==='[data-nav]'?nav:models},location:{hash:'#explorer'},requestAnimationFrame:f=>{queue.push(f);return queue.length},cancelAnimationFrame:()=>{queue=[]}};context.window=context;context.addEventListener=(k,f)=>listeners[k]=f;vm.createContext(context);
-for(const f of ['data/bundle.js','charts.js','app.js'])vm.runInContext(fs.readFileSync('demo/ui/'+f,'utf8'),context,{filename:f});
-assert(el('app').innerHTML.includes('Inside the camera dropout'));let scenarios=0;
-for(let i=0;i<context.DEMO_DATA.scenarios.length;i++){
- el('scenario').onchange({target:{value:String(i)}});const s=context.DEMO_DATA.scenarios[i];assert(el('app').innerHTML.includes(s.id));
- for(const n of [0,Math.floor(s.frames.length/2),s.frames.length-1]){
- el('timeline').oninput({target:{value:String(n)}});assert(!/NaN|Infinity/.test(el('bev').innerHTML+el('chart').innerHTML));assert(el('time').textContent.startsWith(s.frames[n].t.toFixed(2)));}
- assert(el('next').disabled);el('back').onclick();assert(!el('next').disabled);
- el('lookahead').onchange({target:{value:'3'}});el('speed-control').onchange({target:{value:'2'}});
- models[1].onchange({target:{checked:true}});models[1].onchange({target:{checked:false}});
- el('timeline').oninput({target:{value:'0'}});el('play').onclick();assert(el('play').textContent.includes('Pause'));let f=queue.shift();f(1000);f=queue.shift();f(1600);assert(el('timeline').value>0);el('play').onclick();assert(el('play').textContent.includes('Play'));scenarios++;
+// Dependency-free data/clock/render contracts; actual DOM tests use test_browser.cjs.
+'use strict';
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const context={window:{},console};context.window=context;
+for(const file of ['data/bundle.js','data.js','charts.js','scene.js'])vm.runInNewContext(fs.readFileSync('demo/ui/'+file,'utf8'),context,{filename:file});
+const D=context.DRData,b=D.bundle;let renders=0;
+const operations=[];
+const ctx=new Proxy({canvas:{width:1600},measureText:t=>({width:t.length*6})},{get:(target,key)=>key in target?target[key]:(...args)=>{assert(!args.some(x=>typeof x==='number'&&!Number.isFinite(x)),String(key));operations.push(key)}});
+const canvas={width:0,height:0,getBoundingClientRect:()=>({width:800,height:420}),getContext:()=>ctx};
+for(const s of b.scenarios){
+ assert.equal(D.indexAt(s.frames,-Infinity),0);assert.equal(D.indexAt(s.frames,Infinity),s.frames.length-1);
+ for(const t of [s.time_start_s,0,.7,2,4,s.time_end_s]){
+  const i=D.indexAt(s.frames,t),f=s.frames[i];assert(i===0||f.t<=t+1e-9);
+  const poses=D.visualPoses(s,i,t);
+  for(const p of Object.values(poses))assert(p.every(Number.isFinite));
+  for(const mode of ['motion','lane'])if(D.supports(s,mode)){
+   context.DRScene.draw(canvas,s,f,poses,s.methods,mode,62,true);renders++;
+  }
+  for(const field of ['position_error_m','lane_mae_5_10m'])context.DRCharts.draw(canvas,s,i,s.methods,field,t);
+ }
 }
-for(const v of ['overview','evidence','explorer']){context.location.hash='#'+v;listeners.hashchange();assert(nav.find(n=>n.dataset.nav===v).attrs['aria-current']==='page')}
-context.location.hash='#overview';listeners.hashchange();assert(el('app').innerHTML.includes('22.13%'));context.location.hash='#evidence';listeners.hashchange();assert(el('app').innerHTML.includes(context.DEMO_DATA.protocol));
-const s=context.DEMO_DATA.scenarios[0],f=s.frames[10];fs.writeFileSync('demo/checks/bev-preview.svg',context.Viz.bev(f,context.DEMO_DATA.grid,[true,false,true]));fs.writeFileSync('demo/checks/chart-preview.svg',context.Viz.chart(s,10,2,[true,false,true]));
-fs.writeFileSync('demo/checks/interactions.json',JSON.stringify({status:'PASS',scenarioHandlersTested:scenarios,routes:3,controls:['scenario','seek','previous','next','play','pause','speed','model visibility','lookahead'],svgFinite:true,environment:'Node VM with DOM contract stubs',browserRenderingTested:false},null,2));console.log('PASS: 8 scenarios, 3 routes, playback controls and finite SVG; browser layout not covered');
+assert.equal(D.phase({dropout:{start_s:0,end_s:4},camera:{reacquired:null}}, {t:4.2}).key,'waiting');
+const result={status:'PASS',scenarios:b.scenarios.length,finiteCanvasRenders:renders,clockBoundaryChecks:true,missingDataPreserved:true,nativeBrowserRendering:false};
+fs.writeFileSync('demo/checks/interactions.json',JSON.stringify(result,null,2));console.log(result);

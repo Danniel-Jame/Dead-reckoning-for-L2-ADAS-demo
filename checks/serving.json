@@ -1,15 +1,23 @@
 {
   "status": "PASS",
-  "paths": [
-    "/",
-    "/styles.css",
-    "/app.js",
-    "/charts.js",
-    "/data/bundle.js"
+  "version": "demo_v2",
+  "file_protocol_browser_tested": true,
+  "assets": [
+    "styles.css",
+    "data/bundle.js",
+    "data.js",
+    "charts.js",
+    "scene.js",
+    "app.js"
   ],
-  "method": "Python HTTP handler exercised using in-memory connection",
-  "network_socket_tested": false,
-  "live_localhost_status": "BLOCKED: sandbox denies socket creation",
-  "browser_status": "BLOCKED: Chromium crashpad socket operation denied",
-  "SVG_rendering": "librsvg previews inspected; full browser layout unverified"
+  "all_local": true,
+  "asset_sha256": {
+    "styles.css": "33506687c4addcdc509729adaad570cd66957972bac3baf6646e8008d285b103",
+    "data/bundle.js": "7d8e9d1726a0645f9e2562df0bc3351547de63e550fc958b5f43cc0ded3792b0",
+    "data.js": "8eca62ce8ba388bb2cbdf2821c5c3bd2a99f8e9d889fb99fddb1410cf6cc77e0",
+    "charts.js": "1b4e6a6e91d54dec23c390d37da6dca004279be89a52393ea21c6954f1f3c5bf",
+    "scene.js": "fe02e2891f88bb06496a82e1de4a215211e4a5114318c66bd66f6e0fa4d8333b",
+    "app.js": "fdac0520af9d82202b052d2dfdfdfc872eec586a95bed28251684c0088940007"
+  },
+  "http_socket_tested": false
 }

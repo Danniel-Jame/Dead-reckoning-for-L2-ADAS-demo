@@ -1,1 +1,24 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"Vector recorded evaluation bundle","type":"object","required":["version","summary","paired","scenarios","protocol","sources","grid"],"properties":{"version":{"const":"demo_v1"},"grid":{"const":[0,1,5,10,20,30]},"protocol":{"type":"string","pattern":"^[a-f0-9]{64}$"},"sources":{"type":"object","additionalProperties":{"type":"string","pattern":"^[a-f0-9]{64}$"}},"scenarios":{"type":"array","minItems":1,"items":{"type":"object","required":["id","duration","source","frames"],"properties":{"id":{"type":"string"},"duration":{"type":"number","minimum":1,"maximum":4},"frames":{"type":"array","minItems":1,"items":{"type":"object","required":["t","y","reference","support","referenceValid","valid","error","active","delta"],"properties":{"t":{"type":"number"},"support":{"type":"array","minItems":6,"maxItems":6,"items":{"type":"boolean"}},"valid":{"type":"array","minItems":6,"maxItems":6,"items":{"type":"boolean"}},"referenceValid":{"type":"array","minItems":6,"maxItems":6,"items":{"type":"boolean"}},"y":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"array","minItems":6,"maxItems":6,"items":{"type":["number","null"]}}}}}}}}}}}
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"Dead Reckoning recorded replay bundle v2", "type":"object",
+ "required":["version","grid","methods","scenarios","sources","study_results"],
+ "properties":{
+  "version":{"const":"demo_v2"},"grid":{"const":[0,1,5,10,20,30]},
+  "methods":{"type":"object","additionalProperties":{"type":"object","required":["label","color","ink","pose_source"]}},
+  "sources":{"type":"object","additionalProperties":{"type":"string","pattern":"^[a-f0-9]{64}$"}},
+  "scenarios":{"type":"array","minItems":1,"items":{"type":"object","required":["id","data_kind","methods","dropout","frames","sources","reference_quality","selection"],"properties":{
+   "id":{"type":"string"},"data_kind":{"const":"recorded"},"methods":{"type":"array","items":{"type":"string"},"uniqueItems":true},
+   "dropout":{"type":"object","required":["start_s","end_s"],"properties":{"start_s":{"type":"number"},"end_s":{"type":"number"}}},
+   "frames":{"type":"array","minItems":1,"items":{"type":"object","required":["t","poses","lanes","metrics","gate","c2"],"properties":{
+    "t":{"type":"number"},"poses":{"type":"object","additionalProperties":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}}},
+    "lanes":{"type":"object","additionalProperties":{"type":"object","required":["points","support_mask"],"properties":{
+     "points":{"type":"array","minItems":6,"maxItems":6,"items":{"oneOf":[{"type":"null"},{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}}]}},
+     "support_mask":{"type":"array","minItems":6,"maxItems":6,"items":{"type":"boolean"}}
+    }}},
+    "metrics":{"type":"object","additionalProperties":{"type":"object"}},
+    "gate":{"type":["object","null"],"properties":{"alphas":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0,"maximum":1}}}},
+    "c2":{"type":["object","null"]}
+   }}}
+  }}}
+ }
+}

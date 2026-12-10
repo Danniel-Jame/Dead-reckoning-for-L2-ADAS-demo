@@ -1,0 +1,194 @@
+[
+  {
+    "id": "motion",
+    "title": "Motion residual",
+    "category": "Motion",
+    "dataset": "comma2k19",
+    "split": "Development validation",
+    "default_view": "motion"
+  },
+  {
+    "id": "adaptive",
+    "title": "Adaptive correction",
+    "category": "Motion",
+    "dataset": "comma2k19",
+    "split": "Development validation",
+    "default_view": "motion"
+  },
+  {
+    "id": "lane",
+    "title": "Lane geometry correction",
+    "category": "Lane",
+    "dataset": "comma2k19",
+    "split": "Development validation",
+    "default_view": "lane"
+  },
+  {
+    "id": "support",
+    "title": "When lane support ends",
+    "category": "Lane",
+    "dataset": "comma2k19",
+    "split": "Frozen C2 test",
+    "default_view": "lane"
+  },
+  {
+    "id": "ford",
+    "title": "Ford adaptation",
+    "category": "Transfer",
+    "dataset": "Ford Log 5",
+    "split": "One-log confirmation",
+    "default_view": "motion"
+  },
+  {
+    "id": "cross_vehicle",
+    "title": "Cross-vehicle limitation",
+    "category": "Transfer",
+    "dataset": "comma2k19 \u00b7 RAV4 \u2192 Civic",
+    "split": "Target-vehicle test",
+    "default_view": "motion"
+  },
+  {
+    "id": "gate_tradeoff",
+    "title": "Gate: useful correction reduced",
+    "category": "Motion",
+    "dataset": "comma2k19",
+    "split": "Development validation",
+    "default_view": "motion"
+  },
+  {
+    "id": "physics_better",
+    "title": "Physics remains better",
+    "category": "Motion",
+    "dataset": "comma2k19",
+    "split": "Development validation",
+    "default_view": "motion"
+  },
+  {
+    "id": "remaining_tail",
+    "title": "Remaining motion error",
+    "category": "Motion",
+    "dataset": "comma2k19",
+    "split": "Development validation",
+    "default_view": "motion"
+  },
+  {
+    "id": "motion_lane_tradeoff",
+    "title": "Motion and lane can disagree",
+    "category": "Lane",
+    "dataset": "comma2k19",
+    "split": "Development validation",
+    "default_view": "lane"
+  },
+  {
+    "id": "gate_small_change",
+    "title": "Gate: little change",
+    "category": "Motion",
+    "dataset": "comma2k19",
+    "split": "Development validation",
+    "default_view": "motion"
+  },
+  {
+    "id": "lane_1s",
+    "title": "Lane correction: 1 s",
+    "category": "Lane",
+    "dataset": "comma2k19",
+    "split": "Frozen C2 test",
+    "default_view": "lane"
+  },
+  {
+    "id": "lane_2s_return",
+    "title": "Lane correction: 2 s",
+    "category": "Lane",
+    "dataset": "comma2k19",
+    "split": "Frozen C2 test",
+    "default_view": "lane"
+  },
+  {
+    "id": "lane_3s",
+    "title": "Lane correction: 3 s",
+    "category": "Lane",
+    "dataset": "comma2k19",
+    "split": "Frozen C2 test",
+    "default_view": "lane"
+  },
+  {
+    "id": "lane_regression",
+    "title": "C2: lane regression",
+    "category": "Lane",
+    "dataset": "comma2k19",
+    "split": "Frozen C2 test",
+    "default_view": "lane"
+  },
+  {
+    "id": "lane_no_support",
+    "title": "No scorable lane support",
+    "category": "Lane",
+    "dataset": "comma2k19",
+    "split": "Frozen C2 test",
+    "default_view": "lane"
+  },
+  {
+    "id": "lane_no_return",
+    "title": "No accepted camera return",
+    "category": "Lane",
+    "dataset": "comma2k19",
+    "split": "Frozen C2 test",
+    "default_view": "lane"
+  },
+  {
+    "id": "lane_large_error",
+    "title": "Large remaining lane error",
+    "category": "Lane",
+    "dataset": "comma2k19",
+    "split": "Frozen C2 test",
+    "default_view": "lane"
+  },
+  {
+    "id": "lane_sustained_support",
+    "title": "Lane support throughout",
+    "category": "Lane",
+    "dataset": "comma2k19",
+    "split": "Frozen C2 test",
+    "default_view": "lane"
+  },
+  {
+    "id": "lane_equal_score",
+    "title": "Unchanged primary lane score",
+    "category": "Lane",
+    "dataset": "comma2k19",
+    "split": "Frozen C2 test",
+    "default_view": "lane"
+  },
+  {
+    "id": "ford_physics_better",
+    "title": "Ford: physics remains better",
+    "category": "Transfer",
+    "dataset": "Ford Log 5",
+    "split": "One-log confirmation",
+    "default_view": "motion"
+  },
+  {
+    "id": "civic_to_rav4",
+    "title": "Civic \u2192 RAV4",
+    "category": "Transfer",
+    "dataset": "comma2k19 \u00b7 Civic \u2192 RAV4",
+    "split": "Target-vehicle test",
+    "default_view": "motion"
+  },
+  {
+    "id": "nuscenes_frozen",
+    "title": "nuScenes: frozen transfer",
+    "category": "Transfer",
+    "dataset": "nuScenes \u00b7 scene-0103",
+    "split": "Two-scene confirmation subset",
+    "default_view": "motion"
+  },
+  {
+    "id": "nuscenes_gate_head",
+    "title": "nuScenes: adapted Gate head",
+    "category": "Transfer",
+    "dataset": "nuScenes \u00b7 scene-0916",
+    "split": "Two-scene confirmation subset",
+    "default_view": "motion"
+  }
+]

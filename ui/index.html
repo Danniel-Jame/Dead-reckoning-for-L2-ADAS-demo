@@ -1,5 +1,156 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vector / Motion research</title><link rel="stylesheet" href="styles.css"><script defer src="data/bundle.js"></script><script defer src="charts.js"></script><script defer src="app.js"></script></head><body>
-<a class="skip" href="#content">Skip to workspace</a>
-<aside class="sidebar"><a class="brand" href="#explorer"><span class="brand-mark">⌁</span>Vector<span class="brand-sub">Motion research</span></a><nav aria-label="Workspace"><a href="#explorer" data-nav="explorer"><span>◈</span> Scenario explorer</a><a href="#overview" data-nav="overview"><span>▦</span> Project overview</a><a href="#evidence" data-nav="evidence"><span>◇</span> Evidence & methods</a></nav><div class="side-project"><span class="project-dot"></span> L2 lateral research<p>B / C1 / C2-v2</p><small>Frozen evaluation<br>12 November 2026</small></div><div class="side-bottom">Local demonstration<span>Recorded results. No live inference.</span></div></aside>
-<div class="workspace"><header class="topbar"><span>Research workspace <span class="slash">/</span> <strong id="breadcrumb">Scenario explorer</strong></span><span class="offline"><i></i> Offline data</span></header><main id="content" tabindex="-1"><div id="app"><p>Loading recorded evaluation…</p></div></main><footer>Vector research demo <span>comma2k19 · Session-held-out C2 evaluation · Pseudo-reference</span></footer></div>
-<noscript>This demonstration requires JavaScript to display the recorded results.</noscript></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="description" content="Offline replay of physics, learned motion, adaptive fusion and lane geometry in camera dropout.">
+<title>Dead Reckoning Replay Workbench</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="data/bundle.js"></script><script defer src="data.js"></script><script defer src="charts.js"></script><script defer src="scene.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<div class="stage-viewport">
+  <canvas id="scene" tabindex="0" aria-label="Bird's-eye replay of recorded motion and lane estimates"></canvas>
+  <div class="scene-legend" id="scene-legend"></div>
+</div>
+
+<header class="top-dock glass-panel" aria-label="Replay controls and navigation">
+  <div class="top-left">
+    <a class="brand" href="./index.html" aria-label="Dead Reckoning Replay Workbench">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 28C7 12 25 20 25 4M15 28C15 16 17 16 17 4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M11 27v-4m4-5 3-3m3-6V5" stroke="currentColor" stroke-width="1.5"/></svg>
+      <strong>Dead Reckoning</strong>
+    </a>
+    <div class="popover-anchor">
+      <button id="cases-toggle" class="button pill-btn" aria-expanded="false" aria-controls="cases-drawer">
+        <span class="case-pill-num" id="active-case-num">1</span>
+        <span id="active-case-title" class="case-pill-title">Case</span>
+        <span class="chevron">▾</span>
+      </button>
+      <div id="cases-drawer" class="floating-drawer glass-panel" hidden>
+        <div class="drawer-head">
+          <h2>Recorded cases (<span id="case-count">24</span>)</h2>
+          <button id="source-open" class="text-button">Source details</button>
+        </div>
+        <div id="case-list" class="case-list"></div>
+        <div class="case-summary">
+          <span class="subtle-label" id="case-scope"></span>
+          <strong id="case-title"></strong>
+          <p id="case-story"></p>
+        </div>
+      </div>
+    </div>
+    <div class="popover-anchor">
+      <button id="layers-toggle" class="button pill-btn" aria-expanded="false" aria-controls="layers-drawer">
+        <span>Methods</span>
+        <span class="chevron">▾</span>
+      </button>
+      <div id="layers-drawer" class="floating-drawer glass-panel layers-drawer" hidden>
+        <div class="drawer-head">
+          <h2>Visible methods</h2>
+          <button class="text-button" id="default-layers">Reset</button>
+        </div>
+        <div id="layers" class="layers"></div>
+      </div>
+    </div>
+    <div class="camera-badge" id="camera-badge" role="status" aria-live="off">
+      <i></i><span id="camera-title"></span><small id="camera-detail"></small>
+    </div>
+  </div>
+
+  <div class="top-right">
+    <div class="segmented" role="group" aria-label="Visualization mode">
+      <button id="view-motion" data-view="motion">Motion</button>
+      <button id="view-lane" data-view="lane">Lane</button>
+    </div>
+    <div class="zoom-controls" aria-label="Scene range">
+      <button id="zoom-in" aria-label="Zoom in">+</button>
+      <button id="zoom-out" aria-label="Zoom out">−</button>
+    </div>
+    <button id="evidence-open" class="button quiet">Study</button>
+    <button id="help-open" class="button quiet" aria-label="Open viewing guide">Guide</button>
+    <button id="present" class="button quiet" aria-label="Toggle fullscreen">⤢</button>
+  </div>
+</header>
+
+<section class="bottom-dock" aria-label="Playback and telemetry">
+  <div class="transport glass-panel">
+    <button id="play" class="button primary" aria-label="Play recorded case"><span id="play-icon">▶</span><span id="play-text">Play</span></button>
+    <button id="reset" class="button icon-button" aria-label="Reset playback">↺</button>
+    <button id="step-back" class="button icon-button" aria-label="Previous recorded sample">‹</button>
+    <button id="step-forward" class="button icon-button" aria-label="Next recorded sample">›</button>
+    <output id="clock">+0.00 s</output>
+    <div class="timeline-block">
+      <div class="timeline-wrap">
+        <div id="dropout-band" class="dropout-band" aria-hidden="true"></div>
+        <input id="timeline" type="range" min="-1" max="5" step="0.001" aria-label="Replay time in seconds">
+      </div>
+      <div class="timeline-labels">
+        <span id="start-label">Before</span>
+        <span id="dropout-label">Dropout 0–4 s</span>
+        <span id="end-label">Return</span>
+      </div>
+    </div>
+    <select id="rate" aria-label="Playback speed">
+      <option value="0.5">0.5×</option>
+      <option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+    <button id="loop" class="button quiet" aria-pressed="false">Loop</button>
+    <button id="hud-toggle" class="button quiet" aria-expanded="true" aria-controls="hud-panels" title="Collapse or expand metrics & charts">
+      <span id="hud-toggle-text">Hide panels</span> <span id="hud-toggle-icon">▾</span>
+    </button>
+  </div>
+
+  <div id="hud-panels" class="hud-panels">
+    <section class="hud-card glass-panel metrics-card" aria-label="Sampled errors and endpoint">
+      <div class="card-head">
+        <h2>Sampled errors</h2>
+        <span id="endpoint-title" class="subtle-meta">At dropout end</span>
+      </div>
+      <div class="metrics-split">
+        <table class="live-table">
+          <thead><tr><th>Method</th><th>Pos <small>m</small></th><th>Yaw <small>°</small></th><th>Lane <small>m</small></th></tr></thead>
+          <tbody id="metrics-body"></tbody>
+        </table>
+        <div class="endpoint-mini">
+          <div class="endpoint-subhead"><span id="endpoint-unit">Endpoint · m</span></div>
+          <div id="endpoint-bars"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="hud-card glass-panel gate-card" aria-label="Gate gains and lane availability">
+      <div class="card-head">
+        <h2>Gate &amp; Lane support</h2>
+        <span id="gate-state" class="small-status">Unavailable</span>
+      </div>
+      <div id="alpha-bars" class="alpha-bars"></div>
+      <div class="support-row">
+        <span class="support-label" id="support-count">—</span>
+        <div class="support-grid" id="support-grid"></div>
+      </div>
+      <div class="c2-state" id="c2-state"></div>
+    </section>
+
+    <section class="hud-card glass-panel charts-card" aria-label="Error history charts">
+      <div class="chart-box">
+        <div class="chart-heading"><h2>Position error <span>m</span></h2><span id="position-current"></span></div>
+        <canvas id="position-chart" aria-label="Recorded position error history"></canvas>
+      </div>
+      <div class="chart-box">
+        <div class="chart-heading"><h2>Lane MAE 5/10 m <span>m</span></h2></div>
+        <canvas id="lane-chart" aria-label="Recorded instantaneous lane error history"></canvas>
+      </div>
+    </section>
+  </div>
+</section>
+
+<dialog id="info-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-heading">
+    <h2 id="dialog-title"></h2>
+    <button id="dialog-close" class="button icon-button" aria-label="Close dialog">×</button>
+  </div>
+  <div id="dialog-body" class="dialog-body"></div>
+</dialog>
+<noscript>This offline replay requires JavaScript.</noscript>
+</body>
+</html>

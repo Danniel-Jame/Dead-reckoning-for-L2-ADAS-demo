@@ -1,7 +1,11 @@
 {
   "status": "PASS",
-  "scenarios": 8,
-  "source_files": 14,
+  "version": "demo_v2",
+  "scenarios": 24,
+  "frames": 2612,
+  "source_files": 83,
   "source_unchanged": true,
-  "bundle_sha256": "0522d719d8bc6c4d3c7ddda7891d3132656ed79d1d8d2cd8a97934737110cdc1"
+  "bundle_sha256": "722ecb505510a157440d0f28c938e2428e4e9b31be827dee2d8498cd2a770313",
+  "exporter_sha256": "4bdb29eb25b4d729241804e49d6115867dd47a64c9abe6cad217f249ffbec86a",
+  "trained": false
 }

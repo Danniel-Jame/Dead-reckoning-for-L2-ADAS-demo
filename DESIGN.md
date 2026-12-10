@@ -1,25 +1,38 @@
-# Design direction
+# Design direction: recorded dead reckoning
 
-Audience: engineering management and algorithm/verification teams. Job: understand recorded estimator behavior, then inspect aggregate evidence.
+The audience is an engineering reviewer watching a presentation. The primary
+interaction is selecting a recorded situation, then following the same timestamp
+across pose, lane support, residual gains and error traces.
 
-Palette: cloud #F3F6FA, navy #20344B, white #FFFFFF, C1 blue #5574C8, C2 teal #087F83, warning amber #A96316. Reference uses neutral dashed grey. Color carries model identity; text and symbols also carry meaning.
+The one-screen arrangement follows the interaction pattern of the Path Planner
+Workbench reference. It is a recorded-estimator viewer; it has no planner runtime,
+fault injection or closed-loop steering claims.
 
-Type: Google Sans Flex when installed, with Avenir Next/Segoe UI/sans-serif fallbacks. No external fonts. Headings 30/26 px, panel titles 17 px, content 13–14 px, tabular numeric data. Content is left-aligned with restrained line length.
-
-Desktop:
+Palette: white #FFFFFF, pale blue #EEF3F7, navy ink #183248, dark Canvas #172631.
+Method colours carry identity: B grey, C1 blue, Gate green, C2 purple, G2 amber.
+Reference uses white/dashed geometry on Canvas. Light UI text uses darker colour
+variants for contrast. System/Avenir/Segoe UI fonts avoid external dependencies.
 
 ```text
-sidebar | workspace breadcrumb / offline data
-        | title / context
-        | scenario selector / metadata
-        | masked BEV          | signed-error chart
-        |                     | current diagnostics
-        | shared playback timeline
-        | interpretation and provenance
+header: title / study results / guide / fullscreen
+architecture: B → C1 → Gate → C2
+cases and layers | motion or lane Canvas    | sampled errors
+case context     | playback / dropout band | Gate and support
+                 | two synced error charts| clip results
 ```
 
-Mobile: horizontal navigation, single-column panels, full-width scenario selection and compact playback controls. Tables scroll inside their own containers.
+At desktop widths the page fills one viewport and sidebars scroll independently.
+Tablet/mobile layouts retain the same controls and stack the content vertically.
+No automatic animation runs until the user starts playback.
 
-Review of initial direction: removed the generic KPI-card hero and decorative road perspective. The first view is measured geometry in a camera-origin BEV; no simulated lane ribbon implies ground truth. Overview uses a quiet pipeline diagram and two distinct metric domains. Borders separate functional regions, with no repeated shadow or gradient treatment.
+The dark road is a schematic orientation cue with a declared nominal width.
+Recorded lane samples remain separate, support gaps remain visible and axis units
+are never stretched to exaggerate an improvement. Motion and Lane modes separate
+world pose comparison from common-query lane comparison. The C2 near-pair inset
+explicitly labels lateral magnification. Colours, names and endpoint bars keep
+small coincident trajectories interpretable without altering the data.
 
-Critique: visualization previews preserve missing-data gaps and distinguish model colors. Numeric traces can nearly coincide in ordinary cases; model toggles enable inspection without exaggerating differences. Chart SVG sizing was corrected to fill its container. Full-page screenshot review remains blocked by the sandbox browser launch restriction; do not claim visual QA complete.
+Telemetry updates at recorded sample changes. Canvas poses can interpolate for
+visual continuity; the sampled scientific metrics do not interpolate. The two
+charts share the playback time and preserve null-data gaps. The return badge
+separates scheduled camera availability from an accepted observation.

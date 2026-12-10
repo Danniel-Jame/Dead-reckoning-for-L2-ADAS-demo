@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "original_case_count": 6,
+  "expanded_case_count": 24,
+  "added_case_count": 18,
+  "frames": 2612,
+  "dropout_durations_s": [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+  ],
+  "ui_files_unchanged": {
+    "demo/ui/styles.css": true,
+    "demo/ui/data.js": true,
+    "demo/ui/index.html": true,
+    "demo/ui/scene.js": true,
+    "demo/ui/charts.js": true,
+    "demo/ui/app.js": true
+  },
+  "original_cases_unchanged": {
+    "motion": true,
+    "adaptive": true,
+    "lane": true,
+    "support": true,
+    "ford": true,
+    "cross_vehicle": true
+  },
+  "original_order_unchanged": true,
+  "recorded_data_only": true,
+  "source_hashes_verified": 83,
+  "browser_viewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "console_errors": []
+}

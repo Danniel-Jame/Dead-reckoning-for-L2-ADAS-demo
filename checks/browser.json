@@ -1,0 +1,536 @@
+{
+  "status": "PASS",
+  "nativeBrowserRendering": true,
+  "animationClock": "Deterministic 16 ms timers in check page only; native rAF cadence not measured",
+  "asset_sha256": {
+    "index.html": "16125195ffb097e99c580c78f49e694032e87c63033a982fee64bf481b0daf64",
+    "styles.css": "33506687c4addcdc509729adaad570cd66957972bac3baf6646e8008d285b103",
+    "app.js": "fdac0520af9d82202b052d2dfdfdfc872eec586a95bed28251684c0088940007",
+    "data.js": "8eca62ce8ba388bb2cbdf2821c5c3bd2a99f8e9d889fb99fddb1410cf6cc77e0",
+    "scene.js": "fe02e2891f88bb06496a82e1de4a215211e4a5114318c66bd66f6e0fa4d8333b",
+    "charts.js": "1b4e6a6e91d54dec23c390d37da6dca004279be89a52393ea21c6954f1f3c5bf",
+    "data/bundle.js": "7d8e9d1726a0645f9e2562df0bc3351547de63e550fc958b5f43cc0ded3792b0"
+  },
+  "consoleErrors": [],
+  "viewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "runs": [
+    {
+      "status": "PASS",
+      "nativeBrowserRendering": true,
+      "transport": "Chromium CLI with actual DOM events",
+      "animationClock": "Deterministic 16 ms timers in check page only; native rAF cadence not measured",
+      "consoleErrors": [],
+      "checks": [
+        {
+          "scenario": "motion",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "adaptive",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "support",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "ford",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "cross_vehicle",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "gate_tradeoff",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "physics_better",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "remaining_tail",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "motion_lane_tradeoff",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "gate_small_change",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_1s",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_2s_return",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_3s",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_regression",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_no_support",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_no_return",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_large_error",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_sustained_support",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_equal_score",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "ford_physics_better",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "civic_to_rav4",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "nuscenes_frozen",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "nuscenes_gate_head",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        }
+      ],
+      "scenarioCount": 24,
+      "viewModes": true,
+      "layerControls": true,
+      "cameraPhases": true,
+      "missingSupport": true,
+      "dialogs": true,
+      "viewport": [
+        1440,
+        900
+      ],
+      "scrollSize": [
+        1440,
+        900
+      ],
+      "fileProtocol": true
+    },
+    {
+      "status": "PASS",
+      "nativeBrowserRendering": true,
+      "transport": "Chromium CLI with actual DOM events",
+      "animationClock": "Deterministic 16 ms timers in check page only; native rAF cadence not measured",
+      "consoleErrors": [],
+      "checks": [
+        {
+          "scenario": "motion",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "adaptive",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "support",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "ford",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "cross_vehicle",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "gate_tradeoff",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "physics_better",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "remaining_tail",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "motion_lane_tradeoff",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "gate_small_change",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_1s",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_2s_return",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_3s",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_regression",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_no_support",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_no_return",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_large_error",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_sustained_support",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_equal_score",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "ford_physics_better",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "civic_to_rav4",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "nuscenes_frozen",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "nuscenes_gate_head",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        }
+      ],
+      "scenarioCount": 24,
+      "viewModes": true,
+      "layerControls": true,
+      "cameraPhases": true,
+      "missingSupport": true,
+      "dialogs": true,
+      "viewport": [
+        1024,
+        768
+      ],
+      "scrollSize": [
+        1024,
+        768
+      ],
+      "fileProtocol": true
+    },
+    {
+      "status": "PASS",
+      "nativeBrowserRendering": true,
+      "transport": "Chromium CLI with actual DOM events",
+      "animationClock": "Deterministic 16 ms timers in check page only; native rAF cadence not measured",
+      "consoleErrors": [],
+      "checks": [
+        {
+          "scenario": "motion",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "adaptive",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "support",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "ford",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "cross_vehicle",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "gate_tradeoff",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "physics_better",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "remaining_tail",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "motion_lane_tradeoff",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "gate_small_change",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_1s",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_2s_return",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_3s",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_regression",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_no_support",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_no_return",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_large_error",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_sustained_support",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "lane_equal_score",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "ford_physics_better",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "civic_to_rav4",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "nuscenes_frozen",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        },
+        {
+          "scenario": "nuscenes_gate_head",
+          "playback": true,
+          "seek": true,
+          "sampleStep": true
+        }
+      ],
+      "scenarioCount": 24,
+      "viewModes": true,
+      "layerControls": true,
+      "cameraPhases": true,
+      "missingSupport": true,
+      "dialogs": true,
+      "viewport": [
+        390,
+        844
+      ],
+      "scrollSize": [
+        375,
+        1921
+      ],
+      "fileProtocol": true
+    }
+  ],
+  "nativeSixtyFpsCadenceMeasured": false
+}
